@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% set title = 'لوحة المعلم' %}
+
+{% block content %}
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+  <div>
+    <h2 style="margin:0 0 6px">لوحة المعلم</h2>
+    <div class="muted">لوحة موحدة لإدارة التحديات وملحقاتها (يتطلب حساب معلم).</div>
+  </div>
+  <div class="row">
+    <a class="btn" href="/challenges_ui">عرض التحديات</a>
+  </div>
+</div>
+
+<div id="msg" style="margin-top:12px"></div>
+<div id="teacherOnlyHint" class="alert warn hidden" style="margin-top:14px"></div>
+<div id="tabStatus" class="muted" style="margin-top:10px"></div>
+
+<div id="teacherTabs" class="row" style="margin-top:14px">
+  <button class="pill primary" type="button" data-tab="challenges">إدارة التحديات</button>
+  <button class="pill" type="button" data-tab="submissions">تقييم الحلول</button>
+</div>
+
+<section id="tab-challenges" style="margin-top:14px">
+  <div class="grid-2">
+    <div class="panel pad">
+      <h3 id="challengeFormTitle" style="margin:0 0 10px">إضافة تحدي</h3>
+      <div id="challengeFormMsg"></div>
+
+      <form id="challengeForm">
+        <div class="field">
+          <div class="label">العنوان</div>
+          <input class="input" name="title" required />
+        </div>
+
+        <div class="field">
+          <div class="label">الوصف</div>
+          <textarea name="description" required></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="label">required_blocks</div>
+            <div class="panel pad" style="padding:12px">
+              <div class="muted" style="margin-bottom:10px">اختر الكتل المطلوبة (يمكن اختيار أكثر من واحدة).</div>
+
+              <div class="row" style="gap:8px">
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="init_variable" /> init_variable</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="increment" /> increment</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="while_loop" /> while_loop</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="if_condition" /> if_condition</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="compare" /> compare</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="print_text" /> print_text</label>
+              </div>
+
+              <div class="row" style="gap:8px;margin-top:8px">
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="number_value" /> number_value</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="add_subtract" /> add_subtract</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="text_value" /> text_value</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="list_create" /> list_create</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="list_length" /> list_length</label>
+                <label class="tag" style="cursor:pointer"><input type="checkbox" name="required_blocks_pick" value="list_get" /> list_get</label>
+              </div>
+
+              <div class="divider" style="margin:10px 0"></div>
+
+              <div class="field" style="margin:0">
+                <div class="label">إضافات (اختياري)</div>
+                <input class="input" name="required_blocks_custom" placeholder='مثال: list_setIndex أو JSON Array أو comma list' />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label">الصعوبة</div>
+            <select name="difficulty">
+              <option value="easy">سهل</option>
+              <option value="medium">متوسط</option>
+              <option value="hard">صعب</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label">المفهوم concept</div>
+          <select name="concept">
+            <option value="loop">حلقات</option>
+            <option value="condition">شروط</option>
+            <option value="variables">متغيرات</option>
+            <option value="functions">دوال</option>
+            <option value="switch">Switch</option>
+          </select>
+        </div>
+
+        <button id="challengeSubmit" class="btn primary full" type="submit">إضافة</button>
+        <button id="cancelEdit" class="btn full hidden" type="button">إلغاء التعديل</button>
+      </form>
+    </div>
+
+    <div class="panel pad">
+      <h3 style="margin:0 0 10px">قائمة التحديات</h3>
+      <div class="muted" style="margin-bottom:10px">حذف التحدي يتطلب إرسال username في الطلب.</div>
+      <div id="challengeList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-submissions" class="hidden" style="margin-top:14px">
+  <div class="panel pad">
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div>
+        <h3 style="margin:0 0 6px">تقييم حلول الطلاب</h3>
+        <div class="muted">عرض محاولات الطلاب ونتائج التقييم التلقائي.</div>
+      </div>
+      <button class="btn" type="button" id="btnRefreshSubs">تحديث</button>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px">
+      <div class="field" style="margin:0">
+        <div class="label">فلترة حسب التحدي</div>
+        <select id="subsChallenge"></select>
+      </div>
+
+      <div class="field" style="margin:0">
+        <div class="label">فلترة حسب الطالب (username)</div>
+        <input id="subsStudent" class="input" placeholder="مثال: alla" />
+      </div>
+    </div>
+
+    <div id="subsMsg" style="margin-top:12px"></div>
+    <div id="subsList" style="margin-top:12px"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/teacher.js"></script>
+{% endblock %}

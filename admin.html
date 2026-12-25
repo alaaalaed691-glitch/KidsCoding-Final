@@ -1,0 +1,82 @@
+البي{% extends 'base.html' %}
+{% set title = 'لوحة المدير' %}
+
+{% block content %}
+
+<div class="panel pad">
+    <h2>لوحة تحكم المدير</h2>
+
+    {% for message in get_flashed_messages() %}
+        <p class="alert">{{ message }}</p>
+    {% endfor %}
+
+    <h3>إضافة مستخدم</h3>
+
+    <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <input type="hidden" name="csrf_token"
+               value="{{ session['csrf_token'] }}">
+
+        <div class="field">
+            <label>اسم المستخدم</label>
+            <input class="input" name="username" required>
+        </div>
+
+        <div class="field">
+            <label>كلمة المرور</label>
+            <input class="input" type="password"
+                   name="password" required>
+        </div>
+
+        <div class="field">
+            <label>الدور</label>
+            <select name="role">
+                <option value="student">طالب</option>
+                <option value="teacher">معلم</option>
+                <option value="parent">ولي أمر</option>
+            </select>
+        </div>
+
+        <button class="btn primary">إضافة مستخدم</button>
+    </form>
+</div>
+
+<hr class="divider">
+
+<div class="panel pad">
+    <h3>المستخدمون المسجلون</h3>
+
+    <table class="table">
+        <tr>
+            <th>الرقم</th>
+            <th>اسم المستخدم</th>
+            <th>الدور</th>
+            <th>الإجراء</th>
+        </tr>
+
+        {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.role }}</td>
+            <td>
+                {% if user.role != 'admin' %}
+                <form method="POST"
+                      onsubmit="return confirm('هل تريد حذف المستخدم؟')">
+
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="user_id"
+                           value="{{ user.id }}">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ session['csrf_token'] }}">
+
+                    <button class="pill danger">حذف</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

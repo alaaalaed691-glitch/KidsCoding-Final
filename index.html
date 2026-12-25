@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% set title = 'الرئيسية' %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-grid">
+    <div class="card pad">
+      <h1 class="h-title">تعلّم أساسيات البرمجة</h1>
+      <p class="h-sub">منصة تعليمية تساعد الأطفال على تعلّم البرمجة من خلال حل التحديات باستخدام الكتل البرمجية.</p>
+      <div class="row">
+        <a class="btn primary" href="/challenges_ui">عرض التحديات</a>
+        <a class="btn" href="/register">إنشاء حساب</a>
+        <a class="btn" href="/login">تسجيل الدخول</a>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <h2 style="margin:0 0 10px">طريقة استخدام المنصة</h2>
+      <div class="muted" style="line-height:1.9">
+        <div>1) أنشئ حسابًا أو سجّل الدخول</div>
+        <div>2) اختر التحدي الذي تريد حلّه</div>
+        <div>3) رتّب الكتل البرمجية لحل التحدي</div>
+        <div>4) أرسل الحل واطّلع على النتيجة والملاحظات</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% set title = 'تفاصيل التحدي' %}
+
+{% block content %}
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+  <div>
+    <h2 id="title" style="margin:0 0 6px">...</h2>
+    <div class="muted" id="meta"></div>
+  </div>
+  <div class="row">
+    <a class="btn" href="/challenges_ui">رجوع</a>
+  </div>
+</div>
+
+<div id="msg" style="margin-top:12px"></div>
+
+<style>
+  .challenge-shell { max-width: 1200px; margin: 0 auto; }
+
+  .section { margin-top: 14px; }
+
+  .solve-grid { display: flex; gap: 16px; align-items: stretch; }
+  .solve-left { flex: 0 0 70%; min-width: 520px; }
+  .solve-right { flex: 1 1 30%; min-width: 320px; }
+
+  .blockly-area { height: 650px; min-height: 650px; width: 100%; }
+  #blocklyArea .blocklyToolboxDiv { width: 280px !important; }
+  #blocklyArea .blocklyFlyout { width: 360px !important; }
+  #blocklyArea .blocklyFlyoutBackground { width: 360px !important; }
+
+  .submit-area { margin-top: 14px; }
+  .submit-btn { width: 100%; height: 56px; font-size: 18px; }
+
+  @media (max-width: 1100px) {
+    .solve-grid { flex-direction: column; }
+    .solve-left, .solve-right { flex: 1 1 auto; min-width: 0; }
+    .blockly-area { height: 520px; }
+  }
+</style>
+
+<div class="challenge-shell section">
+  <div class="panel pad">
+    <h3 style="margin:0 0 8px">وصف التحدي</h3>
+    <div class="muted" id="desc" style="line-height:1.9"></div>
+    <div style="margin-top:12px" class="row" id="badges"></div>
+  </div>
+
+  <div class="panel pad section">
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div>
+        <h3 style="margin:0 0 6px">حل التحدي</h3>
+        <div class="muted">ابنِ الحل باستخدام الكتل (Blockly) ثم اضغط إرسال.</div>
+      </div>
+    </div>
+
+    <div id="submitMsg"></div>
+
+    <form id="form">
+      <div class="field">
+        <div dir="ltr" lang="en" class="solve-grid" style="margin-top:10px">
+          <div class="solve-left">
+            <div id="blocklyArea" class="blockly-area" style="position:relative"></div>
+          </div>
+
+          <div class="solve-right">
+            <div>
+              <div class="row" style="justify-content:space-between;align-items:center;padding:10px 12px">
+                <div class="row" style="gap:8px">
+                  <span class="tag">Python</span>
+                  <span class="tag">English</span>
+                </div>
+
+                <div class="row" style="gap:8px">
+                  <button class="btn" type="button" id="btnCopyPy">Copy</button>
+                </div>
+              </div>
+
+              <textarea id="pyCode" class="input" style="height:650px;border:0;border-radius:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr" readonly></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="muted" style="margin-top:10px">سيتم حفظ Workspace بصيغة XML + كود Python الناتج.</div>
+
+        <input type="hidden" name="code_json" />
+      </div>
+    </form>
+  </div>
+
+  <div class="submit-area">
+    <button class="btn primary submit-btn" type="submit" form="form">إرسال الحل</button>
+  </div>
+</div>
+
+<div class="panel pad" style="margin-top:14px">
+  <h3 style="margin:0 0 10px">النتيجة والتغذية الراجعة</h3>
+  <div id="resultBox" class="muted">لم يتم التقديم بعد.</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+  (() => {
+    try {
+      const raw = localStorage.getItem('smart_platform_auth');
+      const auth = raw ? JSON.parse(raw) : null;
+
+      if (!auth || typeof auth.username !== 'string' || !auth.username.trim()) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('/login');
+      }
+    } catch {
+      document.documentElement.style.visibility = 'hidden';
+      window.location.replace('/login');
+    }
+  })();
+</script>
+
+<script src="https://unpkg.com/blockly/blockly.min.js"></script>
+<script src="https://unpkg.com/blockly/python_compressed.js"></script>
+<script src="https://unpkg.com/blockly/msg/en.js"></script>
+
+<script type="module" src="/static/js/challenge.js"></script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% set title = 'لوحة ولي الأمر' %}
+
+{% block content %}
+<div class="card pad">
+  <h2>لوحة ولي الأمر</h2>
+  <p class="muted">تابع تقدم طفلك في تعلم البرمجة.</p>
+
+  <div id="msg"></div>
+
+  <form id="linkForm">
+    <div class="field">
+      <div class="label">رمز ربط الطفل</div>
+      <input class="input" name="code"
+             maxlength="6" minlength="6"
+             pattern="[0-9]{6}"
+             placeholder="أدخل رمز الربط"
+             required>
+    </div>
+
+    <button class="btn primary" type="submit">
+      ربط الطفل
+    </button>
+  </form>
+</div>
+
+<div class="card pad" style="margin-top:16px">
+  <h3>الأطفال المرتبطون بحسابك</h3>
+  <div id="children">
+    لا يوجد أطفال مرتبطون حالياً.
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+  import { qs, alertBox } from '/static/js/ui.js';
+
+  const form = qs('#linkForm');
+  const msg = qs('#msg');
+  const children = qs('#children');
+  const csrfToken = {{ session.get('csrf_token') | tojson }};
+
+  async function loadChildren() {
+    try {
+      const res = await fetch('/parent/children');
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error);
+      }
+
+      children.replaceChildren();
+
+      if (!data.length) {
+        children.textContent = 'لا يوجد أطفال مرتبطون حالياً.';
+        return;
+      }
+
+      for (const child of data) {
+        const card = document.createElement('div');
+        card.className = 'card pad';
+        card.style.marginTop = '12px';
+
+        const title = document.createElement('h3');
+        title.textContent = child.username;
+        card.appendChild(title);
+
+        const details = [
+          `إجمالي التحديات: ${child.total}`,
+          `التحديات المحلولة: ${child.solved}`,
+          `التحديات المتبقية: ${child.remaining}`,
+          `عدد المحاولات: ${child.attempts}`,
+          `نسبة الإنجاز: ${child.progress}%`
+        ];
+
+        for (const detail of details) {
+          const p = document.createElement('p');
+          p.textContent = detail;
+          card.appendChild(p);
+        }
+
+        const progress = document.createElement('progress');
+        progress.max = 100;
+        progress.value = child.progress;
+        progress.style.width = '100%';
+        card.appendChild(progress);
+
+        const heading = document.createElement('h4');
+        heading.textContent = 'التحديات المحلولة';
+        card.appendChild(heading);
+
+        const list = document.createElement('ul');
+
+        for (const challenge of child.challenges) {
+          const li = document.createElement('li');
+          li.textContent = challenge;
+          list.appendChild(li);
+        }
+
+        card.appendChild(list);
+        children.appendChild(card);
+      }
+    } catch (err) {
+      children.textContent = err.message || 'حدث خطأ';
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.replaceChildren();
+
+    try {
+      const res = await fetch('/parent/link-child', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
+        body: JSON.stringify({
+          code: form.code.value.trim()
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error);
+      }
+
+      msg.appendChild(alertBox('success', data.message));
+      form.reset();
+      await loadChildren();
+
+    } catch (err) {
+      msg.appendChild(alertBox('error', err.message));
+    }
+  });
+
+  loadChildren();
+</script>
+{% endblock %}
